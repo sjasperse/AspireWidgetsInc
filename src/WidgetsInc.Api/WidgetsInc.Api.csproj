@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\WidgetsInc\WidgetsInc.csproj" />
+    <ProjectReference Include="..\Aspire.ServiceDefaults\Aspire.ServiceDefaults.csproj" />
   </ItemGroup>
 
 </Project>

@@ -6,8 +6,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.AddServiceDefaults();
+builder.AddWidgetsIncCore();
 builder.Services.AddOpenApi();
-builder.Services.AddWidgetsIncCore(builder.Configuration);
 
 var app = builder.Build();
 
@@ -19,14 +20,24 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.MapPost("/orders/submit", async (OrdersSubmittedQueue orderRequestQueue, OrdersRepository ordersRepo, [FromBody]OrderRequest orderRequest) =>
+app.MapGet("/api/orders/{orderId}", async (OrdersRepository ordersRepo, string orderId) =>
+{
+    var order = await ordersRepo.GetOrder(orderId);
+
+    if (order == null) return Results.NotFound("Order not found");
+
+    return Results.Ok(order);
+})
+    .WithName("OrderGet");
+
+app.MapPost("/api/orders/", async (OrdersSubmittedQueue orderRequestQueue, OrdersRepository ordersRepo, [FromBody]OrderRequest orderRequest) =>
 {
     var id = Guid.NewGuid().ToString();
 
     var orderItems = orderRequest.Items.Select(x => new Order.Item(x.ProductId, x.Quantity, 12.34m));
     var order = new Order(
         Id: id,
-        Status: "Received",
+        Status: "Submitted",
         CustomerId: orderRequest.CustomerId,
         TotalPrice: orderItems.Sum(x => x.TotalPrice),
         Items: orderItems
@@ -37,6 +48,6 @@ app.MapPost("/orders/submit", async (OrdersSubmittedQueue orderRequestQueue, Ord
 
     return Results.Accepted($"/orders/{id}", order);
 })
-    .WithName("SubmitNewOrder");
+    .WithName("OrderSubmit");
 
 app.Run();

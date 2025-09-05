@@ -9,8 +9,10 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "DOTNET_ENVIRONMENT": "Development",
+        "ASPIRE_DASHBOARD_OTLP_HTTP_ENDPOINT_URL": "https://localhost:16175",
         "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "https://localhost:21046",
-        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22254"
+        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22254",
+        "AZURE_IDENTITY_DISABLE_INSTANCE_DISCOVERY": "true"
       }
     },
     "http": {
@@ -21,8 +23,10 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "DOTNET_ENVIRONMENT": "Development",
+        "ASPIRE_DASHBOARD_OTLP_HTTP_ENDPOINT_URL": "https://localhost:16175",
         "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "http://localhost:19024",
-        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "http://localhost:20273"
+        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "http://localhost:20273",
+        "AZURE_IDENTITY_DISABLE_INSTANCE_DISCOVERY": "true"
       }
     }
   }

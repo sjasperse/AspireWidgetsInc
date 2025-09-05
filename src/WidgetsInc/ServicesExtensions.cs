@@ -5,12 +5,13 @@ using Microsoft.Azure.Cosmos.Fluent;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using WidgetsInc.Orders;
+using Microsoft.Extensions.Hosting;
 
 namespace WidgetsInc;
 
 public static class ServicesExtensions
 {
-    public static IServiceCollection AddWidgetsIncCore(this IServiceCollection services, IConfiguration configuration)
+    public static IHostApplicationBuilder AddWidgetsIncCore(this IHostApplicationBuilder builder)
     {
         var defaultJsonOptions = new JsonSerializerOptions()
         {
@@ -18,11 +19,14 @@ public static class ServicesExtensions
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         };
 
-        services.AddSingleton(p =>
+        builder.AddAzureQueueServiceClient("queues");
+
+        builder.Services.AddSingleton(p =>
         {
             var httpFactory = p.GetRequiredService<IHttpClientFactory>();
 
-            var connStr = configuration.GetConnectionString("cosmos")!;
+            var connStr = builder.Configuration.GetConnectionString("cosmos")!;
+            Console.WriteLine(connStr);
             var bldr = new CosmosClientBuilder(connStr);
             bldr.WithHttpClientFactory(() => httpFactory.CreateClient("cosmos"));
             bldr.WithSystemTextJsonSerializerOptions(defaultJsonOptions);
@@ -32,19 +36,19 @@ public static class ServicesExtensions
                 bldr.WithConnectionModeGateway();
             }
 
-            return bldr;
+            return bldr.Build();
         });
-        services.AddSingleton(_ =>
+        builder.Services.AddSingleton(p =>
             new OrdersSubmittedQueue(
-                new QueueClient(new Uri(configuration.GetConnectionString("order-submitted")!)),
+                p.GetRequiredService<QueueServiceClient>().GetQueueClient("order-submitted"),
                 defaultJsonOptions
             ));
-        services.AddSingleton(p =>
+        builder.Services.AddSingleton(p =>
             new OrdersRepository(
                 p.GetRequiredService<CosmosClient>()
             )
         );
 
-        return services;
+        return builder;
     }
 }
