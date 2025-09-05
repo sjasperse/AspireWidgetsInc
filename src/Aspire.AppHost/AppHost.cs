@@ -18,6 +18,7 @@ var functions = builder.AddAzureFunctionsProject<Projects.WidgetsInc_Functions>(
     .WithHostStorage(storage)
     .WithReference(queues)
     .WithReference(cosmos)
+    .WithEnvironment("ConnectionStrings__cosmos", cosmos)
     .WithExternalHttpEndpoints()
     ;
 
