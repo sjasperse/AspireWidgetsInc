@@ -20,7 +20,11 @@ var functions = builder.AddAzureFunctionsProject<Projects.WidgetsInc_Functions>(
     .WithReference(cosmos)
     .WithEnvironment("ConnectionStrings__cosmos", cosmos)
     .WithExternalHttpEndpoints()
-    ;
+    .WithEnvironment(c =>
+    {
+        // ugly, but removes noise from the worker polling for queue messages
+        c.EnvironmentVariables.Remove("AzureFunctionsJobHost__telemetryMode");
+    });
 
 var api = builder.AddProject<Projects.WidgetsInc_Api>("api")
     .WithReference(queues)

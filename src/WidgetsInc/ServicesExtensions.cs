@@ -26,7 +26,6 @@ public static class ServicesExtensions
             var httpFactory = p.GetRequiredService<IHttpClientFactory>();
 
             var connStr = builder.Configuration.GetConnectionString("cosmos")!;
-            Console.WriteLine(connStr);
             var bldr = new CosmosClientBuilder(connStr);
             bldr.WithHttpClientFactory(() => httpFactory.CreateClient("cosmos"));
             bldr.WithSystemTextJsonSerializerOptions(defaultJsonOptions);
