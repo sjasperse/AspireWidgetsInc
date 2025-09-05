@@ -7,7 +7,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WidgetsInc", "src\WidgetsInc\WidgetsInc.csproj", "{F96E62AF-21EE-4FF5-8481-90EE7769B760}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Aspire.AppHost", "src\Aspire.AppHost\Aspire.AppHost.csproj", "{532D0E60-3EF2-4DDA-A015-8AB1D7C39AFB}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WidgetsInc.AppHost", "src\WidgetsInc.AppHost\WidgetsInc.AppHost.csproj", "{532D0E60-3EF2-4DDA-A015-8AB1D7C39AFB}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WidgetsInc.Functions", "src\WidgetsInc.Functions\WidgetsInc.Functions.csproj", "{CF890F9B-CDBF-400B-BF58-6D91A5DF1540}"
 EndProject

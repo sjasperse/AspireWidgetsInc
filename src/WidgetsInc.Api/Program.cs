@@ -1,8 +1,13 @@
+using Microsoft.AspNetCore.Mvc;
+using WidgetsInc;
+using WidgetsInc.Orders;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddWidgetsIncCore(builder.Configuration);
 
 var app = builder.Build();
 
@@ -14,28 +19,24 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var summaries = new[]
+app.MapPost("/orders/submit", async (OrdersSubmittedQueue orderRequestQueue, OrdersRepository ordersRepo, [FromBody]OrderRequest orderRequest) =>
 {
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+    var id = Guid.NewGuid().ToString();
 
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
+    var orderItems = orderRequest.Items.Select(x => new Order.Item(x.ProductId, x.Quantity, 12.34m));
+    var order = new Order(
+        Id: id,
+        Status: "Received",
+        CustomerId: orderRequest.CustomerId,
+        TotalPrice: orderItems.Sum(x => x.TotalPrice),
+        Items: orderItems
+    );
+
+    await ordersRepo.UpsertOrder(order);
+    await orderRequestQueue.Enqueue(order);
+
+    return Results.Accepted($"/orders/{id}", order);
 })
-.WithName("GetWeatherForecast");
+    .WithName("SubmitNewOrder");
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
